@@ -62,3 +62,5 @@ def test_keyword_and_abstain_helpers():
     assert keyword_score("Adam", ["adam", "0.001"]) == 0.5
     assert abstained("That is not in your notes.")
     assert not abstained("The deadline is Friday.")
+    assert abstained("The notes don\u2019t cover reinforcement learning reward functions.")
+    assert abstained("The notes do not specify a deadline for submitting the lab project.")

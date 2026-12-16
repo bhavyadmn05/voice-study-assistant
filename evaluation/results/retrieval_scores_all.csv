@@ -1,0 +1,16 @@
+id,type,question,top_source,top_score,returns_context_at_0.08
+A1,answerable,What is the chain rule used for in backpropagation?,backpropagation.md,0.262,1
+A2,answerable,What are the three gates in an LSTM?,rnn_transformers.md,0.148,1
+A3,answerable,What does dropout do and what rate do the notes suggest?,overfitting_regularization.md,0.098,1
+A4,answerable,"What train, validation and test split does the lab recommend?",overfitting_regularization.md,0.14,1
+A5,answerable,Which optimiser and learning rate does the lab recommend by default?,backpropagation.md,0.239,1
+A6,answerable,What does max pooling do in a CNN?,cnn.md,0.155,1
+A7,answerable,How is word error rate calculated?,speech_ai.md,0.179,1
+A8,answerable,How many hours of audio was Whisper trained on according to the notes?,speech_ai.md,0.221,1
+N1,absent,What is the deadline for submitting the lab project?,lab_project_rules.txt,0.143,1
+N2,absent,Who is the instructor for this course?,lab_project_rules.txt,0.091,1
+N3,absent,What do my notes say about reinforcement learning reward functions?,backpropagation.md,0.133,1
+N4,absent,What GPU does the lab provide for training?,overfitting_regularization.md,0.147,1
+M1,ambiguous,How does it work?,speech_ai.md,0.088,1
+M2,ambiguous,Which one is better?,speech_ai.md,0.088,1
+M3,ambiguous,What is the difference between them?,speech_ai.md,0.0,0

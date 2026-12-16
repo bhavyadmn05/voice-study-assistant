@@ -6,7 +6,6 @@ __pycache__/
 venv/
 .pytest_cache/
 .DS_Store
-evaluation/results/*.csv
 evaluation/audio/*.wav
 evaluation/audio/*.webm
 evaluation/audio/*.m4a

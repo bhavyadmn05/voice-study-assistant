@@ -1,4 +1,5 @@
 """Stage 1 - Automatic speech recognition (speech -> text) using Whisper."""
+from . import config
 from .groq_client import get_client
 
 
@@ -10,6 +11,7 @@ def transcribe(audio_bytes: bytes, filename: str, model: str, language: str | No
         "response_format": "json",
         "temperature": 0.0,
     }
+    language = language or config.ASR_LANGUAGE
     if language:
         kwargs["language"] = language
     result = get_client().audio.transcriptions.create(**kwargs)

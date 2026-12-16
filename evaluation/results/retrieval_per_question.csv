@@ -1,0 +1,9 @@
+id,question,expected_source,rank_of_correct_note,top_source,top_score,context_keyword_coverage
+A1,What is the chain rule used for in backpropagation?,backpropagation.md,1,backpropagation.md,0.262,1.0
+A2,What are the three gates in an LSTM?,rnn_transformers.md,1,rnn_transformers.md,0.148,1.0
+A3,What does dropout do and what rate do the notes suggest?,overfitting_regularization.md,1,overfitting_regularization.md,0.098,1.0
+A4,"What train, validation and test split does the lab recommend?",overfitting_regularization.md,1,overfitting_regularization.md,0.14,1.0
+A5,Which optimiser and learning rate does the lab recommend by default?,backpropagation.md,1,backpropagation.md,0.239,1.0
+A6,What does max pooling do in a CNN?,cnn.md,1,cnn.md,0.155,1.0
+A7,How is word error rate calculated?,speech_ai.md,1,speech_ai.md,0.179,1.0
+A8,How many hours of audio was Whisper trained on according to the notes?,speech_ai.md,1,speech_ai.md,0.221,1.0

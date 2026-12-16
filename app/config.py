@@ -22,6 +22,8 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 # check https://console.groq.com/docs/models and override via env vars if one is retired.
 ASR_MODELS = _csv("ASR_MODELS", "whisper-large-v3-turbo,whisper-large-v3")
 LLM_MODELS = _csv("LLM_MODELS", "openai/gpt-oss-20b,openai/gpt-oss-120b")
+# Optional spoken-language hint for Whisper (e.g. "en", "hi"). Empty = let Whisper auto-detect.
+ASR_LANGUAGE = os.getenv("ASR_LANGUAGE", "").strip() or None
 DEFAULT_ASR_MODEL = os.getenv("DEFAULT_ASR_MODEL", ASR_MODELS[0])
 DEFAULT_LLM_MODEL = os.getenv("DEFAULT_LLM_MODEL", LLM_MODELS[0])
 

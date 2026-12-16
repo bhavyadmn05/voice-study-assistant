@@ -11,29 +11,21 @@ It shows the transcript, the answer, the source notes used, and the time taken b
 
 ## 1. Why this is more than an LLM wrapper
 
-| Component          | What we built                                                                                                        | Why                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Speech recognition | Whisper (two model sizes, selectable in the UI)                                                                      | Speech is the input modality; we compare latency of the two models |
-| Retrieval (RAG)    | Notes ingestion, chunking, TF-IDF indexing, top-k retrieval with a relevance threshold                               | Grounds answers in the student's notes and shows citations         |
-| LLM reasoning      | Two open LLMs, selectable, with a grounded prompt that abstains or asks for clarification                            | Compared with and without RAG                                      |
-| Speech synthesis   | Two selectable engines: gTTS (server MP3) and the browser's built-in voice; automatic browser fallback if gTTS fails | Spoken reply; we compare latency of both engines                   |
-| Product layer      | FastAPI backend, validation, error messages, notes upload/delete, latency display                                    | Required by the guidelines                                         |
+| Component          | What we built                                                                                                        | Why                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Speech recognition | Whisper (two model sizes, selectable in the UI)                                                                      | Speech is the input modality; we compare accuracy (WER) and latency |
+| Retrieval (RAG)    | Notes ingestion, chunking, TF-IDF indexing, top-k retrieval with a relevance threshold                               | Grounds answers in the student's notes and shows citations          |
+| LLM reasoning      | Two open LLMs, selectable, with a grounded prompt that abstains or asks for clarification                            | Compared with and without RAG                                       |
+| Speech synthesis   | Two selectable engines: gTTS (server MP3) and the browser's built-in voice; automatic browser fallback if gTTS fails | Spoken reply; we compare latency of both engines                    |
+| Product layer      | FastAPI backend, validation, error messages, notes upload/delete, latency display                                    | Required by the guidelines                                          |
 
 ## 2. Architecture
 
-```mermaid
-flowchart LR
-  U[Browser: mic, text box, player] -->|audio / text| API[FastAPI backend]
-  API --> ASR[1. ASR - Whisper]
-  ASR -->|transcript| R[2a. Retrieval - TF-IDF over notes]
-  N[(Notes: .txt .md .pdf)] --> R
-  R -->|top-k chunks + scores| L[2b. LLM - Llama via Groq]
-  L -->|answer| T[3. TTS - gTTS]
-  T -->|MP3 + transcript + sources + timings| U
-```
+The following diagram illustrates the overall system architecture and the flow of data through the Voice Study Assistant.
 
-Backend layout: `app/main.py` (API, validation, errors) · `app/asr.py` · `app/rag.py` · `app/llm.py` · `app/tts.py` · `app/config.py`.
-Frontend: `static/` (plain HTML/CSS/JS, `MediaRecorder` API). Evaluation: `evaluation/`. Tests: `tests/`.
+<p align="center">
+  <img src="image.png" alt="Voice Study Assistant Architecture" width="100%">
+</p>
 
 ## 3. Run locally
 
@@ -48,7 +40,7 @@ uvicorn app.main:app --reload
 Open http://localhost:8000. Browsers allow the microphone on `localhost` and on HTTPS sites only.
 Get a free API key at https://console.groq.com (check its current free-tier limits and model list).
 
-Run the offline unit tests (no key needed): `pytest -q`
+Run the offline tests (no key needed, 31 tests incl. API validation): `pytest -q`
 
 ## 4. Configuration (environment variables)
 
@@ -62,17 +54,21 @@ Run the offline unit tests (no key needed): `pytest -q`
 | `TOP_K`, `RELEVANCE_THRESHOLD`           | `3`, `0.08`                               | Retrieval settings                                                                                     |
 | `CHUNK_WORDS`, `CHUNK_OVERLAP`           | `120`, `30`                               | Chunking settings                                                                                      |
 | `MAX_AUDIO_MB`, `MAX_UPLOAD_MB`          | `5`, `5`                                  | Input size limits                                                                                      |
+| `DEFAULT_ASR_MODEL`, `DEFAULT_LLM_MODEL` | first entry of `ASR_MODELS` / `LLM_MODELS` | Models pre-selected in the UI                                                                          |
+| `ASR_LANGUAGE`                           | empty (auto-detect)                       | Optional language hint for Whisper, e.g. `en`                                                          |
+| `TTS_LANG`                               | `en`                                      | Language of the gTTS voice                                                                             |
+| `NOTES_DIR`                              | `data/notes`                              | Folder where notes are read from and uploaded to                                                       |
 
 Model names change over time. If a model is retired, pick a replacement from the provider's model list and set the variable.
 
 ## 5. API
 
-| Method & path                                                   | Purpose                                                                                                                          |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/chat/voice`                                          | multipart: `audio`, `asr_model`, `llm_model`, `use_rag`, `speak`, `history` → transcript, answer, sources, MP3 (base64), timings |
-| `POST /api/chat/text`                                           | same pipeline from typed text (JSON body)                                                                                        |
-| `GET /api/notes`, `POST /api/notes`, `DELETE /api/notes/{name}` | manage the knowledge base                                                                                                        |
-| `GET /api/config`, `GET /api/health`                            | UI settings and health check                                                                                                     |
+| Method & path                                                   | Purpose                                                                                                                                        |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/chat/voice`                                          | multipart: `audio`, `asr_model`, `llm_model`, `use_rag`, `speak`, `tts_engine`, `history` → transcript, answer, sources, MP3 (base64), timings |
+| `POST /api/chat/text`                                           | same pipeline from typed text (JSON body)                                                                                                      |
+| `GET /api/notes`, `POST /api/notes`, `DELETE /api/notes/{name}` | manage the knowledge base                                                                                                                      |
+| `GET /api/config`, `GET /api/health`                            | UI settings and health check                                                                                                                   |
 
 Interactive docs: `/docs`.
 
@@ -90,9 +86,10 @@ Check the host's current free-tier limits before the demo.
 
 ## 7. Dataset and data management
 
-- **Knowledge base:** five short lab-note files in `data/notes/`, written by the team for this project (about 1,000 words in total). Students can upload their own `.txt/.md/.pdf` notes.
+- **Knowledge base:** short lab-note files in `data/notes/` (backpropagation, CNNs, RNNs/transformers, overfitting, speech AI, lab rules) written by the team for this project. Students can upload their own `.txt/.md/.pdf` notes.
 - **Preprocessing:** text extraction (pypdf for PDFs) → whitespace/markdown clean-up → overlapping 120-word chunks → TF-IDF index (unigrams + bigrams, English stop words removed), rebuilt in memory when notes change.
-- **Privacy:** audio is sent to the speech provider for transcription and is not stored by this app; uploaded notes are stored on the server disk until deleted. The UI warns users not to upload sensitive documents.
+- **ASR test audio:** clips recorded by the team (see Evaluation). No personal or third-party private data is used.
+- **Privacy:** recorded audio is sent to Groq (hosted Whisper) for transcription and is not stored by this app. Typed or transcribed questions, recent chat history and the retrieved note excerpts are sent to Groq's LLM, and the text of each answer is sent to Google when the gTTS engine is used (the browser voice keeps it on the device). Uploaded notes are stored on the server disk until deleted or the instance restarts. The UI warns users not to upload sensitive documents.
 
 ## 8. Evaluation
 
@@ -100,31 +97,42 @@ Run the commands from the project root with `GROQ_API_KEY` set. Paste your numbe
 
 ### 8.1 LLM and RAG (answerable / absent / ambiguous questions)
 
-`python -m evaluation.rag_eval` — 15 questions in `evaluation/test_questions.json`: 8 answerable from the notes, 4 whose answer is absent, 3 ambiguous. Automatic scores (keyword match, retrieval hit@k, abstain rate, clarification rate) plus a **human rubric** (1–5 for correctness, groundedness, brevity) filled in `evaluation/results/rag_eval_responses.csv`.
+`python -m evaluation.rag_eval` — 15 questions in `evaluation/test_questions.json`: 8 answerable from the notes, 4 whose answer is absent, 3 ambiguous. Automatic scores (keyword match, retrieval hit@k, abstain rate, clarification rate) plus a **human rubric** (1–5 for correctness, groundedness, brevity) to be filled in the last column of `evaluation/results/rag_eval_responses.csv` (committed to the repo with the saved answers).
 
 | Configuration        | Keyword score | Retrieval hit@3 | Absent: abstain rate | Ambiguous: clarify rate | Human score (1–5) | Mean latency (s) |
 | -------------------- | ------------- | --------------- | -------------------- | ----------------------- | ----------------- | ---------------- |
 | LLM A (20B), no RAG  | 0.94          | –               | 0.00                 | 1.00                    |                   | 2.52             |
-| LLM A (20B), RAG     | 1.00          | 1.00            | 0.00                 | 1.00                    |                   | 6.65             |
+| LLM A (20B), RAG     | 1.00          | 1.00            | 0.75                 | 1.00                    |                   | 6.65             |
 | LLM B (120B), no RAG | 0.81          | –               | 0.00                 | 1.00                    |                   | 2.57             |
-| LLM B (120B), RAG    | 1.00          | 1.00            | 0.00                 | 1.00                    |                   | 6.90             |
+| LLM B (120B), RAG    | 1.00          | 1.00            | 1.00                 | 1.00                    |                   | 6.90             |
 
-### 8.2 End-to-end latency and TTS engines
+Notes on the abstain column: it is a phrase-matching heuristic (`evaluation/metrics.py`), so it was re-computed from the saved answers after the matcher was fixed to handle curly apostrophes and wordings such as "the notes do not specify". The no-RAG rows are 0.00 by design (the model has no notes to cite). The only RAG miss is question N4 with the 20B model, which asked "Which lab are you referring to?" instead of saying the notes do not give the answer. Keyword scores are also rough proxies, so the human rubric is the final judge.
+
+### 8.2 Speech recognition (ASR): WER and latency
+
+`python -m evaluation.asr_eval` transcribes every clip listed in `evaluation/audio/references.json` (24 clips) with each Whisper model and reports word error rate (WER) and latency. The audio clips themselves are **not committed** (`*.m4a`, `*.wav` etc. are git-ignored to keep the repo small and private): record your own clips with the file names in `references.json`, put them in `evaluation/audio/`, then run the command with `GROQ_API_KEY` set. Results are written to `evaluation/results/asr_results.csv`.
+
+| ASR model              | Mean WER | Mean latency (s) | Notes (accents, noise, technical words) |
+| ---------------------- | -------- | ---------------- | --------------------------------------- |
+| whisper-large-v3-turbo |          |                  |                                         |
+| whisper-large-v3       |          |                  |                                         |
+
+### 8.3 End-to-end latency and TTS engines
 
 Use the timing line under each answer in the UI. Record the mean of 10 questions per stage (ASR, retrieval, LLM, TTS, total) for each configuration.
 `python -m evaluation.tts_eval` measures server-side gTTS latency and audio size on 8 sample answers. The browser voice adds no server time (the server skips TTS), so compare it against gTTS in the UI: the "total" time drops by the gTTS time, but voice quality and availability depend on the user's device.
 
 | TTS engine    | Mean server latency (s)       | Notes (voice quality, offline use, browser support) |
 | ------------- | ----------------------------- | --------------------------------------------------- |
-| gTTS (server) | 1.14 (median 1.06, 8 samples) |                                                     |
-| Browser voice | ~0                            |                                                     |
+| gTTS (server) | 1.14 (median 1.06, 8 samples) | Same MP3 voice in every browser; needs internet from the server; 46–74 KB per answer; adds about a second before audio plays |
+| Browser voice | ~0                            | No server call or audio download; voice and quality depend on the user's device and browser |
 
-### 8.3 Retrieval sanity check (already run on the sample notes)
+### 8.4 Retrieval sanity check (already run on the sample notes)
 
 With the default chunking, the correct note was ranked first for all 8 answerable test questions. A similarity threshold alone cannot reliably tell
-"absent" questions from "answerable" ones (lexical overlap such as the word "learning" still produces matches), which is why the LLM prompt also instructs the model to say when the notes do not contain the answer. The abstain-rate column above measures how well that works.
+"absent" questions from "answerable" ones (lexical overlap such as the word "learning" still produces matches), which is why the LLM prompt also instructs the model to say when the notes do not contain the answer. In the saved sweep all 4 absent questions still retrieve some notes, so abstaining is done by the LLM itself; the abstain-rate column above measures how well that works (0.75 for the 20B model and 1.00 for the 120B model with RAG).
 
-### 8.4 Discussion points for the report
+### 8.5 Discussion points for the report
 
 - Does retrieval fix questions that depend on course-specific facts (80/10/10 split, Adam with 0.001)? Compare the no-RAG and RAG rows.
 - Does the larger LLM/ASR model justify its extra latency in a voice product?
@@ -137,19 +145,9 @@ With the default chunking, the correct note was ranked first for all 8 answerabl
 - The default LLMs are reasoning models; their hidden thinking uses part of the token budget, so very short budgets can give empty answers (the app retries once with a larger budget).
 - Answers can be wrong or incomplete; the app is an educational prototype, not an authority.
 - Recordings are limited to about 30 seconds / 5 MB; there is no user login or per-user rate limiting; scanned (image-only) PDFs are not supported.
-- English only by default (`TTS_LANG` and Whisper language settings can be changed).
+- English only by default (set `TTS_LANG` and `ASR_LANGUAGE` to change the voice and Whisper language).
 
-## 10. Suggested team split and commit plan
-
-| Student 1 (backend + evaluation)                        | Student 2 (frontend + knowledge base + deployment)          |
-| ------------------------------------------------------- | ----------------------------------------------------------- |
-| `app/asr.py`, `app/llm.py`, `app/tts.py`, `app/main.py` | `static/` UI, mic recording, playback, error handling       |
-| `evaluation/` scripts, result tables                    | `app/rag.py`, notes, `tests/`, retrieval tuning             |
-| API documentation                                       | README, architecture diagram, Render deployment, demo video |
-
-Each person should commit their own parts with meaningful messages (for example `feat: add Whisper transcription endpoint`, `test: add retrieval unit tests`, `docs: add evaluation tables`).
-
-## 11. Troubleshooting
+## 10. Troubleshooting
 
 - **Microphone blocked:** allow it in the browser's site settings; it needs `localhost` or HTTPS.
 - **"AI service is busy":** a rate limit was hit; wait a few seconds or switch model.

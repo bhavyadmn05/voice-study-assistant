@@ -1,8 +1,9 @@
 """Retrieval over the student's notes: ingestion -> chunking -> TF-IDF indexing -> retrieval.
 
 TF-IDF is used instead of a neural embedding model so the app fits in a free 512 MB host with no
-GPU. The `search` method returns a relevance score, which lets the app detect questions whose
-answer is NOT in the notes (the "absent" case required by the project guidelines).
+GPU. The `search` method returns a relevance score; chunks below the threshold are dropped. A score
+alone cannot reliably tell "absent" questions from answerable ones (word overlap still produces
+matches), so the LLM prompt also tells the model to say when the notes do not contain the answer.
 """
 import re
 import threading

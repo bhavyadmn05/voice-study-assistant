@@ -33,14 +33,20 @@ def keyword_score(answer: str, keywords: list[str]) -> float:
 
 ABSTAIN_PHRASES = (
     "not in your notes", "not in the notes", "isn't in your notes", "is not in your notes",
-    "not mentioned", "doesn't mention", "does not mention", "no information", "nothing relevant",
-    "couldn't find", "could not find", "don't see", "do not see", "not covered", "not in my notes",
+    "not mentioned", "doesn't mention", "does not mention", "don't mention", "do not mention",
+    "no information", "nothing relevant", "couldn't find", "could not find", "don't see", "do not see",
+    "not seeing", "not covered", "not in my notes",
+    "don't cover", "do not cover", "doesn't cover", "does not cover",
+    "don't specify", "do not specify", "doesn't specify", "does not specify", "not specify",
+    "don't provide", "do not provide", "doesn't provide", "does not provide", "not provide",
+    "don't contain", "do not contain", "doesn't contain", "does not contain",
 )
 CLARIFY_PHRASES = ("do you mean", "which one", "could you clarify", "can you clarify", "what do you mean", "are you asking", "what are you referring", "more context", "specify")
 
 
 def abstained(answer: str) -> bool:
-    lowered = answer.lower()
+    # Models often write curly apostrophes (don’t); normalise them so the phrase list matches.
+    lowered = answer.lower().replace("\u2019", "'")
     return any(p in lowered for p in ABSTAIN_PHRASES)
 
 
