@@ -1,9 +1,7 @@
 # Voice Study Assistant — Voice-Based AI Assistant (Project #33)
 
 **Course:** Neural Networks and Deep Learning Lab — Mini AI Product Development Project
-**Team:** _Student 1 name (roll no.)_, _Student 2 name (roll no.)_
-**Live demo:** _paste your public URL here after deployment_
-**Repository:** _paste your GitHub URL here_
+**Team:** Bhavya CO23317 , Samriti Sharma MCO23383
 
 A web app you can talk to. You ask a question by voice; the system transcribes it (**ASR**), looks up the
 answer in your own course notes (**retrieval / RAG**), reasons with an **LLM**, and replies by voice (**TTS**).
