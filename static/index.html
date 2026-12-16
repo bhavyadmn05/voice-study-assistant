@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Study Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Voice Study Assistant</h1>
+    <p>Ask a question out loud. It listens (Whisper), thinks (LLM + your notes) and answers by voice.</p>
+  </header>
+
+  <main>
+    <section class="card" id="chat-card">
+      <div id="banner" class="banner hidden" role="alert"></div>
+      <div id="chat" aria-live="polite">
+        <div class="empty">Press the microphone and ask a question, or click an example:
+          <div class="examples" id="examples">
+            <button class="chip example">What are the three gates in an LSTM?</button>
+            <button class="chip example">What does max pooling do?</button>
+            <button class="chip example">Which optimiser does the lab recommend?</button>
+            <button class="chip example">Who is the course instructor?</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="mic" class="mic" aria-label="Start recording" title="Click to start, click again to stop">
+          <span id="mic-icon">&#127908;</span>
+        </button>
+        <div id="status" class="status">Ready</div>
+      </div>
+
+      <div class="text-row">
+        <input id="text-input" type="text" maxlength="1000" placeholder="...or type a question" autocomplete="off">
+        <button id="send" class="secondary">Send</button>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>Settings</h2>
+        <label>Speech recognition model <select id="asr-model"></select></label>
+        <label>Language model <select id="llm-model"></select></label>
+        <label>Voice (text-to-speech) <select id="tts-engine"></select></label>
+        <label class="check"><input type="checkbox" id="use-rag" checked> Answer from my notes (RAG)</label>
+        <label class="check"><input type="checkbox" id="speak" checked> Speak the answer</label>
+        <button id="clear" class="secondary">Clear conversation</button>
+      </section>
+
+      <section class="card">
+        <h2>My notes</h2>
+        <ul id="notes-list" class="notes"></ul>
+        <label class="upload">
+          <input type="file" id="note-file" accept=".txt,.md,.pdf" hidden>
+          <span class="secondary button-like">Upload .txt / .md / .pdf</span>
+        </label>
+        <p class="hint">Notes are stored on the server and used only to answer your questions. Do not upload private or sensitive documents.</p>
+      </section>
+      <section class="card">
+        <details>
+          <summary><strong>How it works</strong></summary>
+          <ol class="how">
+            <li><b>Input:</b> your voice (browser <code>MediaRecorder</code>) or typed text.</li>
+            <li><b>ASR:</b> Whisper turns speech into text.</li>
+            <li><b>Retrieval:</b> TF-IDF finds the most relevant chunks of your notes.</li>
+            <li><b>LLM:</b> the question + chunks go into a prompt; the model writes a short answer.</li>
+            <li><b>TTS:</b> gTTS (or the browser voice) speaks the answer.</li>
+            <li><b>Output:</b> transcript, answer, source notes and per-stage timings.</li>
+          </ol>
+          <p class="hint">Try a question that is not in the notes: it should say so instead of guessing.</p>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <footer>Educational prototype. Answers can be wrong; check important facts in your course material. · <a href="/docs">API docs</a> · <a href="/api/health">Health</a></footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

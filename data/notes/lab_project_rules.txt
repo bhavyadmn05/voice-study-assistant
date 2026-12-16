@@ -1,0 +1,13 @@
+Mini AI Product Development Project - Lab Rules
+
+The mini project in the Neural Networks and Deep Learning Lab is worth 10 marks. Each team must have exactly two students. The expected outcome is a working AI-powered web application that is deployed online with a public URL. A static website, or a thin interface that only forwards prompts to a language model, is not sufficient.
+
+Every team must deliver eight components: an AI or ML component, a web interface, a backend, data management, evaluation, deployment, version control and documentation. FastAPI is the recommended backend framework. The interface can be built with React, Next.js, Streamlit or Gradio.
+
+For evaluation, teams must prepare test cases and compare at least two configurations, approaches or model settings wherever feasible. API keys must be protected using environment variables or platform secrets, and must never be committed to GitHub. Both team members must make meaningful commits to the GitHub repository.
+
+The documentation must include a README, setup instructions, an architecture diagram, model and dataset details, an evaluation summary, limitations and usage instructions.
+
+Project allocation is finalised by the instructor to avoid duplication between teams. Teams should scope the project so that a minimum viable product can be completed within the allotted lab period.
+
+Extra rules by project type. RAG projects must be tested with questions whose answers are present, absent and ambiguous in the source documents. Fine-tuning projects should prefer parameter-efficient methods such as LoRA or QLoRA, and the base model must be compared with the adapted model on the same test examples. Agentic projects need human approval before any consequential action.

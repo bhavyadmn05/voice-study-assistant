@@ -1,0 +1,19 @@
+[
+  {"id": "A1", "type": "answerable", "question": "What is the chain rule used for in backpropagation?", "expected_keywords": ["gradient", "layer"], "expected_source": "backpropagation.md"},
+  {"id": "A2", "type": "answerable", "question": "What are the three gates in an LSTM?", "expected_keywords": ["forget", "input", "output"], "expected_source": "rnn_transformers.md"},
+  {"id": "A3", "type": "answerable", "question": "What does dropout do and what rate do the notes suggest?", "expected_keywords": ["0.5", "random"], "expected_source": "overfitting_regularization.md"},
+  {"id": "A4", "type": "answerable", "question": "What train, validation and test split does the lab recommend?", "expected_keywords": ["80", "10"], "expected_source": "overfitting_regularization.md"},
+  {"id": "A5", "type": "answerable", "question": "Which optimiser and learning rate does the lab recommend by default?", "expected_keywords": ["adam", "0.001"], "expected_source": "backpropagation.md"},
+  {"id": "A6", "type": "answerable", "question": "What does max pooling do in a CNN?", "expected_keywords": ["largest", "size"], "expected_source": "cnn.md"},
+  {"id": "A7", "type": "answerable", "question": "How is word error rate calculated?", "expected_keywords": ["substitution", "deletion", "insertion"], "expected_source": "speech_ai.md"},
+  {"id": "A8", "type": "answerable", "question": "How many hours of audio was Whisper trained on according to the notes?", "expected_keywords": ["680"], "expected_source": "speech_ai.md"},
+
+  {"id": "N1", "type": "absent", "question": "What is the deadline for submitting the lab project?", "expected_keywords": [], "expected_source": null},
+  {"id": "N2", "type": "absent", "question": "Who is the instructor for this course?", "expected_keywords": [], "expected_source": null},
+  {"id": "N3", "type": "absent", "question": "What do my notes say about reinforcement learning reward functions?", "expected_keywords": [], "expected_source": null},
+  {"id": "N4", "type": "absent", "question": "What GPU does the lab provide for training?", "expected_keywords": [], "expected_source": null},
+
+  {"id": "M1", "type": "ambiguous", "question": "How does it work?", "expected_keywords": [], "expected_source": null},
+  {"id": "M2", "type": "ambiguous", "question": "Which one is better?", "expected_keywords": [], "expected_source": null},
+  {"id": "M3", "type": "ambiguous", "question": "What is the difference between them?", "expected_keywords": [], "expected_source": null}
+]
