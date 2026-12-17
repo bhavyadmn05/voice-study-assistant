@@ -35,7 +35,7 @@ MAX_HISTORY_TURNS = 6
 ALLOWED_NOTE_EXTENSIONS = {".txt", ".md", ".pdf"}
 
 # --- Retrieval (RAG over the student's notes) ---
-CHUNK_WORDS = int(os.getenv("CHUNK_WORDS", "120"))
+CHUNK_WORDS = int(os.getenv("CHUNK_WORDS", "90"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "30"))
 TOP_K = int(os.getenv("TOP_K", "3"))
 # Cosine-similarity cut-off below which a chunk is treated as "not relevant".
